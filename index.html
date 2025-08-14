@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Que florezca nuestra amistad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#0f1020; --bg2:#1b1e3c; --accent:#ff4d6d; --accent2:#ffd166; --leaf:#56d364; --glass:rgba(255,255,255,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0; color:#eaeaf2; background: radial-gradient(1200px 800px at 80% -10%, #292a52 0%, transparent 60%),
+                 radial-gradient(1100px 700px at -10% 110%, #182038 0%, transparent 60%),
+                 linear-gradient(135deg,var(--bg1),var(--bg2));
+      font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial; overflow:hidden;
+    }
+    .wrap{position:relative; height:100%; width:100%; display:grid; place-items:center;}
+
+    /* Floating petals background */
+    .petal{position:fixed; top:-10vh; width:14px; height:14px; border-radius:60% 40% 60% 40%;
+      background:radial-gradient(circle at 30% 30%, #fff6, transparent 60%), var(--accent);
+      box-shadow:0 6px 12px #0005; opacity:.95; transform:rotate(0deg);}
+    @keyframes fall{
+      0%{transform:translate3d(var(--x,0), -10vh, 0) rotate(0deg)}
+      100%{transform:translate3d(calc(var(--x,0) + var(--drift,0px)), 110vh, 0) rotate(540deg)}
+    }
+
+    /* Glass card */
+    .card{
+      width:min(900px,92vw); padding:28px 28px 24px; border-radius:28px; backdrop-filter: blur(10px);
+      background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.06));
+      border:1px solid rgba(255,255,255,.15); box-shadow:0 20px 60px #0006; position:relative; overflow:hidden;
+    }
+    .glow{position:absolute; inset:-40%; background: radial-gradient(closest-side at 20% 20%, #ff4d6d22, transparent 70%),
+                                             radial-gradient(closest-side at 80% 80%, #56d36422, transparent 70%);
+      filter:blur(40px); pointer-events:none;}
+
+    .title{
+      font-family: "Great Vibes", cursive; font-size: clamp(32px, 6vw, 70px); line-height:1.05; margin:0 0 8px; text-align:center;
+      letter-spacing:.3px; text-shadow:0 2px 12px #0006;
+    }
+    .subtitle{margin:0; text-align:center; font-weight:300; opacity:.9}
+
+    .stage{ display:grid; grid-template-columns: 1.1fr .9fr; gap: clamp(16px, 4vw, 36px); align-items:center; margin-top:8px;}
+    @media (max-width:900px){ .stage{ grid-template-columns:1fr; } }
+
+    /* Bouquet */
+    .bouquet{ position:relative; aspect-ratio:1/1; width:min(460px, 78vw); margin-inline:auto; display:grid; place-items:center;}
+
+    /* Stems */
+    .stem{ position:absolute; bottom:12%; width:10px; height:56%; background: linear-gradient(#2b7b3a,#0e5e27);
+      border-radius:10px; transform-origin: bottom center; box-shadow: inset 0 0 6px #0005;}
+    .stem::after{ content:""; position:absolute; left:50%; width:14px; height:14px; background:#0e5e27; transform: translateX(-50%);
+      bottom:-6px; border-radius:50%; filter:blur(1px);}
+
+    .leaf{ position:absolute; width:100px; height:56px; background: radial-gradient(ellipse at 30% 30%, #a6f4a2, #2bbf52 45%, #0e5e27 90%);
+      border-radius: 0 80% 0 80%; transform-origin: left center; box-shadow: 0 6px 20px #0004;}
+
+    /* Flower (rose-like) */
+    .rose{ position:absolute; width:180px; height:180px; border-radius:50%; display:grid; place-items:center; filter: drop-shadow(0 12px 20px #0007);}
+    .petal-ring{ position:absolute; inset:0; border-radius:50%;}
+    .p{ position:absolute; width:52%; height:52%; background: radial-gradient(circle at 30% 30%, #ffb3c0, #ff4d6d 60%, #b11b3a 100%);
+      border-radius:60% 40% 60% 40%; opacity:0; transform: scale(.4) rotate(var(--r,0deg)); transform-origin: center; animation: bloom 1.4s var(--delay,0s) ease-out forwards;}
+    @keyframes bloom{ to{ opacity:1; transform: scale(1) rotate(var(--r,0deg)); } }
+    .heart{ position:absolute; width:36%; height:36%; background: radial-gradient(circle at 30% 30%, #ffc6d0, #ff4d6d 60%, #a90f34);
+      clip-path: path('M 50 15 C 35 -5, 0 5, 0 35 C 0 65, 35 85, 50 100 C 65 85, 100 65, 100 35 C 100 5, 65 -5, 50 15 Z');
+      filter: drop-shadow(0 4px 10px #0005); transform: scale(.5); opacity:0; animation: pop 1s .8s cubic-bezier(.2,.8,.2,1) forwards;}
+    @keyframes pop{ to{ transform:scale(1); opacity:1; } }
+
+    /* Vase */
+    .vase{ position:absolute; bottom:0; width:46%; height:34%; border-radius: 0 0 100px 100px / 0 0 140px 140px;
+      background: linear-gradient(180deg, #c9f1ff 0%, #86d8ff 55%, #59c1ff 100%);
+      border: 2px solid #a6e6ff; box-shadow: inset 0 10px 30px #ffffffaa, inset 0 -14px 20px #098dd055, 0 20px 50px #0005; opacity:.95;}
+    .vase::after{ content:""; position:absolute; top:-10px; left:50%; transform:translateX(-50%); width:70%; height:16px; border-radius:16px;
+      background:linear-gradient(180deg,#ffffffaa,#9ad9ff); box-shadow:0 2px 8px #0003;}
+
+    /* Message box */
+    .msg{
+      padding: 18px 22px; border:1px solid rgba(255,255,255,.18); border-radius:18px; background:var(--glass);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 30px #0005; position:relative; overflow:hidden;
+    }
+    .msg h2{ margin:0 0 6px; font-size: clamp(18px, 2.6vw, 28px); font-weight:700; letter-spacing:.2px; }
+    .msg p{ margin:0; font-size: clamp(14px, 2.2vw, 18px); opacity:.92 }
+    .accent{ color:var(--accent2); font-weight:700 }
+    .actions{ display:flex; gap:12px; margin-top:14px; flex-wrap:wrap }
+    button{
+      appearance:none; border:none; padding:12px 18px; border-radius:14px; font-weight:700; letter-spacing:.3px; cursor:pointer;
+      background:linear-gradient(180deg,#ff7a94,#ff4d6d); color:white; box-shadow:0 10px 24px #ff4d6d55, inset 0 -4px 10px #0002;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    button:hover{ transform:translateY(-2px); box-shadow:0 16px 30px #ff4d6d66, inset 0 -4px 10px #0002; }
+    .ghost{ background:linear-gradient(180deg,#ffffff22,#ffffff11); color:#fff; border:1px solid #ffffff33; box-shadow:0 10px 24px #0002; }
+
+    /* Tiny badge */
+    .badge{ position:absolute; top:14px; right:14px; padding:6px 10px; border-radius:999px; background: #ffffff14; border:1px solid #ffffff2b; font-size:12px; opacity:.85 }
+
+    /* Floating sparkle */
+    .spark{ position:absolute; width:10px; height:10px; border-radius:50%; background:#fff; filter:blur(1px); opacity:0; animation: sparkle 3s infinite;}
+    @keyframes sparkle{ 10%{opacity:1; transform: translateY(-6px) scale(1.1)} 40%{opacity:.4} 100%{opacity:0; transform:translateY(-18px) scale(.8)} }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <div class="card">
+      <div class="glow"></div>
+      <div class="badge">🌸 Nueva etapa</div>
+      <h1 class="title">Que florezca nuestra amistad</h1>
+      <p class="subtitle">Un detalle para decirlo bonito ✨</p>
+
+      <div class="stage">
+        <!-- BOUQUET / ROSE -->
+        <div class="bouquet" aria-hidden="true">
+          <!-- stems -->
+          <div class="stem" style="left:37%; transform:rotate(-6deg);"></div>
+          <div class="stem" style="left:50%; transform:rotate(2deg);"></div>
+          <div class="stem" style="left:63%; transform:rotate(8deg);"></div>
+
+          <!-- leaves -->
+          <div class="leaf" style="left:29%; bottom:35%; transform: rotate(-30deg)"></div>
+          <div class="leaf" style="left:46%; bottom:28%; transform: rotate(10deg) scaleX(-1)"></div>
+          <div class="leaf" style="left:58%; bottom:40%; transform: rotate(35deg)"></div>
+
+          <!-- central rose -->
+          <div class="rose" style="left:50%; bottom:42%; transform:translate(-50%, 0)">
+            <div class="petal-ring">
+              <div class="p" style="--r:0deg; --delay:.05s; left:24%; top:12%"></div>
+              <div class="p" style="--r:40deg; --delay:.12s; right:18%; top:18%"></div>
+              <div class="p" style="--r:80deg; --delay:.18s; right:6%; top:44%"></div>
+              <div class="p" style="--r:120deg; --delay:.26s; right:20%; bottom:14%"></div>
+              <div class="p" style="--r:160deg; --delay:.34s; left:18%; bottom:18%"></div>
+              <div class="p" style="--r:200deg; --delay:.42s; left:6%; top:44%"></div>
+              <div class="p" style="--r:240deg; --delay:.50s; left:14%; top:26%"></div>
+              <div class="p" style="--r:280deg; --delay:.58s; right:14%; top:28%"></div>
+            </div>
+            <div class="heart"></div>
+          </div>
+
+          <!-- side flowers -->
+          <div class="rose" style="left:33%; bottom:44%; transform:translate(-50%, 0) scale(.8)">
+            <div class="petal-ring">
+              <div class="p" style="--r:15deg; --delay:.18s; left:28%; top:8%"></div>
+              <div class="p" style="--r:55deg; --delay:.24s; right:22%; top:16%"></div>
+              <div class="p" style="--r:95deg; --delay:.30s; right:6%; top:44%"></div>
+              <div class="p" style="--r:135deg; --delay:.36s; right:20%; bottom:14%"></div>
+              <div class="p" style="--r:175deg; --delay:.42s; left:18%; bottom:18%"></div>
+              <div class="p" style="--r:215deg; --delay:.48s; left:6%; top:44%"></div>
+            </div>
+            <div class="heart" style="animation-delay:1s"></div>
+          </div>
+          <div class="rose" style="left:68%; bottom:40%; transform:translate(-50%, 0) scale(.7)">
+            <div class="petal-ring">
+              <div class="p" style="--r:25deg; --delay:.20s; left:28%; top:8%"></div>
+              <div class="p" style="--r:65deg; --delay:.26s; right:22%; top:16%"></div>
+              <div class="p" style="--r:105deg; --delay:.32s; right:6%; top:44%"></div>
+              <div class="p" style="--r:145deg; --delay:.38s; right:20%; bottom:14%"></div>
+              <div class="p" style="--r:185deg; --delay:.44s; left:18%; bottom:18%"></div>
+            </div>
+            <div class="heart" style="animation-delay:1.2s"></div>
+          </div>
+
+          <div class="vase"></div>
+        </div>
+
+        <!-- MESSAGE -->
+        <div class="msg">
+          <h2>¿Sembramos una <span class="accent">amistad</span> bonita?</h2>
+          <p>
+            Me encantaría que <strong>comencemos esta amistad</strong> con respeto, paciencia y mucha buena vibra,
+            para que <em>florezca</em> y sea <strong>duradera</strong> como este pequeño ramo.
+          </p>
+          <div class="actions">
+            <button id="btnStart">¡Comencemos! 🌟</button>
+            <button class="ghost" id="btnReplay">Volver a florecer 🌸</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- decorative sparkles -->
+      <div class="spark" style="left:10%; top:78%; animation-delay:.2s"></div>
+      <div class="spark" style="left:86%; top:18%; animation-delay:1s"></div>
+      <div class="spark" style="left:70%; top:82%; animation-delay:1.6s"></div>
+
+    </div>
+  </div>
+
+  <script>
+    // Create floating petals
+    const createPetals = () => {
+      for (let i = 0; i < 26; i++) {
+        const p = document.createElement('div');
+        p.className = 'petal';
+        const x = Math.random() * window.innerWidth;
+        const drift = (Math.random() * 120 - 60) + 'px';
+        const delay = (Math.random() * 3) + 's';
+        const duration = (8 + Math.random() * 8) + 's';
+        p.style.left = x + 'px';
+        p.style.setProperty('--x', x + 'px');
+        p.style.setProperty('--drift', drift);
+        p.style.animation = `fall ${duration} linear ${delay} infinite`;
+        document.body.appendChild(p);
+      }
+    };
+
+    createPetals();
+
+    // Replay bloom animation
+    const replay = () => {
+      document.querySelectorAll('.p, .heart').forEach(el => {
+        el.style.animation = 'none';
+        // force reflow
+        void el.offsetWidth;
+      });
+      let delay = 0.05;
+      document.querySelectorAll('.p').forEach((el, i) => {
+        el.style.animation = `bloom 1.4s ${delay + i*0.07}s ease-out forwards`;
+      });
+      document.querySelectorAll('.heart').forEach((el, idx) => {
+        el.style.animation = `pop 1s ${0.8 + idx*0.2}s cubic-bezier(.2,.8,.2,1) forwards`;
+      });
+    };
+
+    document.getElementById('btnReplay').addEventListener('click', replay);
+
+    // CTA animation
+    document.getElementById('btnStart').addEventListener('click', () => {
+      // brief confetti-like petals burst
+      for (let i = 0; i < 18; i++) {
+        const b = document.createElement('div');
+        b.className = 'petal';
+        const x = window.innerWidth/2 + (Math.random()*200 - 100);
+        const drift = (Math.random()*200 - 100) + 'px';
+        b.style.left = x + 'px';
+        b.style.setProperty('--x', x + 'px');
+        b.style.setProperty('--drift', drift);
+        b.style.animation = `fall ${4 + Math.random()*3}s linear 0s 1`;
+        b.style.background = 'radial-gradient(circle at 30% 30%, #fff7, transparent 60%), var(--accent2)';
+        document.body.appendChild(b);
+        setTimeout(() => b.remove(), 7000);
+      }
+
+      // Pulse the title
+      const title = document.querySelector('.title');
+      title.animate([
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.04)' },
+        { transform: 'scale(1)' }
+      ], { duration: 600, easing: 'ease-out' });
+    });
+  </script>
+</body>
+</html>
